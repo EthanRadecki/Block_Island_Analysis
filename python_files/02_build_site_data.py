@@ -22,8 +22,24 @@ OUTPUT_PATH = sys.argv[2] if len(sys.argv) > 2 else 'data_payload.json'
 
 LEGS = ['SwimSec', 'T1Sec', 'BikeSec', 'T2Sec', 'RunSec']
 
-FEATURED_NAMES = ['Eric Radecki', 'Hunter Radecki', 'Jack Kenyon',
-                  'Ethan Radecki', 'Carmine Pittelli', 'Michael Radecki']
+# Maps the display name shown on the site to every raw-name string that
+# refers to the same person in the source data. Most people only need one
+# entry; a few have a spelling/suffix inconsistency across seasons (e.g. a
+# "Jr" appended in one year's roster but not another) that would otherwise
+# split one person's history into two separate "racers."
+FEATURED_NAMES = {
+    'Eric Radecki': ['Eric Radecki'],
+    'Hunter Radecki': ['Hunter Radecki'],
+    'Jack Kenyon': ['Jack Kenyon'],
+    'Ethan Radecki': ['Ethan Radecki'],
+    'Carmine Pittelli': ['Carmine Pittelli', 'Carmine Pittelli Jr'],
+    'Michael Radecki': ['Michael Radecki'],
+    'Cole Maney': ['Cole Maney'],
+    'Charlie Gorman': ['Charlie Gorman'],
+    'Logan Radecki': ['Logan Radecki'],
+}
+FEATURED_NAME_ALIASES = {alias for aliases in FEATURED_NAMES.values() for alias in aliases}
+ALIAS_TO_CANONICAL = {alias: canonical for canonical, aliases in FEATURED_NAMES.items() for alias in aliases}
 
 
 def age_group(a):
@@ -264,11 +280,14 @@ def build_bump(df):
         g['r_finish'] = g['t_finish'].rank(method='min').astype(int)
 
         top5 = g.nsmallest(5, 'r_finish')
-        featured_this_year = g[g['Name'].isin(FEATURED_NAMES)]
+        featured_this_year = g[g['Name'].isin(FEATURED_NAME_ALIASES)]
         combined = pd.concat([top5, featured_this_year]).drop_duplicates(subset=['Name'])
         combined = combined.sort_values('r_finish')
         rows = combined[['Name', 'r_swim', 'r_bike', 'r_finish']].copy()
-        rows['featured'] = rows['Name'].isin(FEATURED_NAMES)
+        rows['featured'] = rows['Name'].isin(FEATURED_NAME_ALIASES)
+        # show the canonical display name for featured racers even if this
+        # year's roster used a slightly different spelling/suffix
+        rows['Name'] = rows['Name'].map(lambda n: ALIAS_TO_CANONICAL.get(n, n))
         bump[str(int(y))] = rows.to_dict(orient='records')
     return bump
 
@@ -402,15 +421,43 @@ def build_tier_by_year(df):
     return tier_by_year, n_thresholds, years
 
 
+def build_featured_timeline(df):
+    """Data for the featured-racers comparison chart: swim/T1/bike/T2/run/total
+    time (seconds) and field-wide rank (1 = fastest that year, both sexes
+    combined -- consistent with how build_bump ranks r_swim/r_bike/r_finish),
+    for every year each featured racer actually raced."""
+    timeline = {}
+    for display_name, aliases in FEATURED_NAMES.items():
+        person_years = {}
+        for y, g in df.groupby('Year'):
+            row = g[g['Name'].isin(aliases)]
+            if len(row) == 0:
+                continue
+            row = row.iloc[0]
+            g_total = g['SwimSec'] + g['T1Sec'] + g['BikeSec'] + g['T2Sec'] + g['RunSec']
+            row_total = row.SwimSec + row.T1Sec + row.BikeSec + row.T2Sec + row.RunSec
+            entry = {}
+            for key, col, val in [('swim', 'SwimSec', row.SwimSec), ('t1', 'T1Sec', row.T1Sec),
+                                   ('bike', 'BikeSec', row.BikeSec), ('t2', 'T2Sec', row.T2Sec),
+                                   ('run', 'RunSec', row.RunSec), ('total', None, row_total)]:
+                col_series = g_total if col is None else g[col]
+                rank = int((col_series < val).sum() + 1)
+                entry[key] = {'sec': round(float(val), 1), 'rank': rank}
+            person_years[str(int(y))] = entry
+        timeline[display_name] = person_years
+    return timeline
+
+
 def build_named_racers(df):
     """'Featured racers' section -- full result history for a specific
-    list of names."""
+    list of names. Some entries match multiple raw-name aliases for the
+    same person (see FEATURED_NAMES)."""
     cols = ['Year', 'Age', 'OverallPlace', 'DivCode', 'DivPlace', 'DivTotal',
             'FinishSec', 'FinishTimeStr', 'SwimSec', 'T1Sec', 'BikeSec', 'T2Sec', 'RunSec']
     out = []
-    for name in FEATURED_NAMES:
-        g = df[df['Name'] == name].sort_values('Year')
-        out.append({'name': name, 'races': g[cols].to_dict(orient='records')})
+    for display_name, aliases in FEATURED_NAMES.items():
+        g = df[df['Name'].isin(aliases)].sort_values('Year')
+        out.append({'name': display_name, 'races': g[cols].to_dict(orient='records')})
     return out
 
 
@@ -456,6 +503,7 @@ def main():
         'bump': build_bump(df),
         'heatmap': build_heatmap_legacy(df),
         'named_racers': build_named_racers(df),
+        'featured_timeline': build_featured_timeline(df),
         'age_trend': build_age_trend(df),
         'galaxy': build_galaxy(df),
         'age_pace_by_year': build_age_pace_by_year(df),
