@@ -70,13 +70,13 @@ section:last-of-type{border-bottom:none;}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 1px 3px rgba(27,42,56,0.04), 0 8px 24px rgba(27,42,56,0.05);}
 svg{max-width:100%;height:auto;display:block;}
-.chart-card canvas{max-height:320px;}
-.chart-card-tall canvas{max-height:460px;}
-.chart-card-xl canvas{max-height:620px;}
-.chart-card-radar{ }
+.chart-card{height:340px;}
+.chart-card-radar{height:auto !important;}
+.chart-card-tall{height:480px;}
+.chart-card-xl{height:640px;}
 .chart-card-radar canvas{max-height:none !important;}
 .chart-card-radar .radar-wrap{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1;}
-@media (max-width:600px){ .chart-card canvas{max-height:260px;} .chart-card-tall canvas{max-height:400px;} .chart-card-xl canvas{max-height:520px;} .card{padding:14px;}
+@media (max-width:600px){ .chart-card{height:280px;} .chart-card-tall{height:420px;} .chart-card-xl{height:560px;} .card{padding:14px;}
   .chart-card-radar .radar-wrap{max-width:100%;} }
 
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
@@ -1091,7 +1091,12 @@ function fmtTime(sec){
         <td class="mono" data-label="Place">${r.OverallPlace}</td>
         <td class="mono" data-label="Division">${r.DivCode} (${r.DivPlace}/${r.DivTotal})</td>
         <td class="mono mc-time" data-label="Finish">${r.FinishTimeStr}</td>
-        <td data-label="Swim/Bike/Run"><div class="mini-bar">
+        <td class="mono" data-label="Swim">${fmtTime(r.SwimSec)}</td>
+        <td class="mono" data-label="T1">${fmtTime(r.T1Sec)}</td>
+        <td class="mono" data-label="Bike">${fmtTime(r.BikeSec)}</td>
+        <td class="mono" data-label="T2">${fmtTime(r.T2Sec)}</td>
+        <td class="mono" data-label="Run">${fmtTime(r.RunSec)}</td>
+        <td data-label="Mix"><div class="mini-bar">
           <span style="width:${sw}%;background:${COLORS.teal}"></span>
           <span style="width:${bk}%;background:${COLORS.brass}"></span>
           <span style="width:${rn}%;background:${COLORS.brick}"></span>
@@ -1135,7 +1140,7 @@ function fmtTime(sec){
       <div class="racer-card">
         <div class="racer-head"><div class="racer-name">${p.name}</div><div class="racer-meta">${races.length} race${races.length>1?'s':''} on record · best ${best.FinishTimeStr} (${best.Year})</div></div>
         <div class="table-scroll"><table class="racer-table">
-          <tr><th>Year</th><th>Place</th><th>Division</th><th>Finish</th><th>Swim/Bike/Run mix</th></tr>
+          <tr><th>Year</th><th>Place</th><th>Division</th><th>Finish</th><th>Swim</th><th>T1</th><th>Bike</th><th>T2</th><th>Run</th><th>Mix</th></tr>
           ${rows}
         </table></div>
         ${extraHtml}
