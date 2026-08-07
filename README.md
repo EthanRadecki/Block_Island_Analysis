@@ -58,11 +58,12 @@ line uses a 5-year rolling average, or why "what determines your place"
 is a variance decomposition rather than a naive regression). Look here
 first if you want to understand or change any specific chart's logic.
 
-Sections marked "legacy" in the code (`overall_pace`, `perfect_attendance`,
-`top_fastest`, `heatmap`, and `agegroup_stats`'s `pct_bucket`/`bucket_order`)
-were used by earlier iterations of the site and are no longer rendered, but
-are still computed and included in the payload since removing them wasn't
-asked for.
+Earlier versions of this pipeline kept a handful of unused "legacy" fields
+around (`overall_pace`, `perfect_attendance`, `top_fastest`, the old
+non-filterable `heatmap`, and `agegroup_stats`'s `pct_bucket`/`bucket_order`)
+from sections that were later replaced or removed from the site. Since
+nothing in `index.html` referenced any of them, they've since been deleted
+from both the script and the payload rather than carried forward indefinitely.
 
 The most recently added section, `build_tier_by_year`, powers "Where the
 field actually separates" — a radar chart comparing Top 5/25/100/200
