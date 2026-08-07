@@ -72,12 +72,12 @@ section:last-of-type{border-bottom:none;}
 svg{max-width:100%;height:auto;display:block;}
 .chart-card canvas{max-height:320px;}
 .chart-card-tall canvas{max-height:460px;}
+.chart-card-xl canvas{max-height:620px;}
 .chart-card-radar{ }
 .chart-card-radar canvas{max-height:none !important;}
 .chart-card-radar .radar-wrap{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1;}
-@media (max-width:600px){ .chart-card canvas{max-height:260px;} .chart-card-tall canvas{max-height:400px;} .card{padding:14px;}
+@media (max-width:600px){ .chart-card canvas{max-height:260px;} .chart-card-tall canvas{max-height:400px;} .chart-card-xl canvas{max-height:520px;} .card{padding:14px;}
   .chart-card-radar .radar-wrap{max-width:100%;} }
-@media (max-width:600px){ .chart-card canvas{max-height:260px;} .chart-card-tall canvas{max-height:400px;} .card{padding:14px;} }
 
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
 .tab-btn{
@@ -374,7 +374,7 @@ footer p{font-size:12px;color:var(--faint);max-width:640px;line-height:1.6;}
         <option value="time">Time</option>
       </select>
     </div>
-    <div class="card chart-card chart-card-tall"><canvas id="featuredCompareChart"></canvas></div>
+    <div class="card chart-card chart-card-xl"><canvas id="featuredCompareChart"></canvas></div>
   </section>
 
   <section id="explorer">
@@ -1169,18 +1169,18 @@ function fmtTime(sec){
   // like 'circle'. A raw photo's native resolution is way bigger than a chart
   // point, which is what caused the huge overflowing image. Fixing that means
   // pre-drawing each photo onto a small, fixed-size circular canvas ourselves.
-  const AVATAR_SIZE = window.innerWidth < 600 ? 26 : 32;
+  const AVATAR_SIZE = window.innerWidth < 600 ? 34 : 42;
 
   const allYears = [...new Set(names.flatMap(n => Object.keys(timeline[n])))];
 
-  function makeCircularAvatar(img){
+  function makeCircularAvatar(img, ringColor){
     const size = AVATAR_SIZE;
     const canvas = document.createElement('canvas');
     canvas.width = size; canvas.height = size;
     const ctx = canvas.getContext('2d');
     ctx.save();
     ctx.beginPath();
-    ctx.arc(size/2, size/2, size/2 - 1, 0, Math.PI*2);
+    ctx.arc(size/2, size/2, size/2 - 2, 0, Math.PI*2);
     ctx.closePath();
     ctx.clip();
     const iw = img.naturalWidth || size, ih = img.naturalHeight || size;
@@ -1188,13 +1188,19 @@ function fmtTime(sec){
     const dw = iw*scale, dh = ih*scale;
     ctx.drawImage(img, (size-dw)/2, (size-dh)/2, dw, dh);
     ctx.restore();
+    // colored ring matching this person's line -- makes it obvious which
+    // photo belongs to which line even when two people's points land close
+    // together, instead of every photo having the same plain white ring.
     ctx.beginPath();
-    ctx.arc(size/2, size/2, size/2 - 1, 0, Math.PI*2);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#fff';
+    ctx.arc(size/2, size/2, size/2 - 1.5, 0, Math.PI*2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = ringColor;
     ctx.stroke();
     return canvas;
   }
+
+  const nameColor = {};
+  names.forEach((name, i) => { nameColor[name] = palette[i % palette.length]; });
 
   // Preload each racer's headshot; a missing file just falls back to a plain
   // colored dot -- nothing breaks if the image hasn't been uploaded yet.
@@ -1207,7 +1213,7 @@ function fmtTime(sec){
     rawImages[name] = { loaded:false, failed:false };
     img.onload = ()=>{
       rawImages[name].loaded = true;
-      avatars[name] = makeCircularAvatar(img);
+      avatars[name] = makeCircularAvatar(img, nameColor[name]);
       if(chart) chart.update();
     };
     img.onerror = ()=>{ rawImages[name].failed = true; };
@@ -1227,8 +1233,8 @@ function fmtTime(sec){
     const leg = legSel.value;
     const mode = modeSel.value;
 
-    const datasets = names.map((name, i)=>{
-      const color = palette[i % palette.length];
+    const datasets = names.map((name)=>{
+      const color = nameColor[name];
       const lastYear = lastRacedYear(name);
       const state = rawImages[name];
       const data = allYears.map(y=>{
@@ -1240,13 +1246,13 @@ function fmtTime(sec){
       return {
         label: name, data,
         borderColor: color, backgroundColor: color,
-        spanGaps: false, tension: 0.2, borderWidth: 2,
-        pointRadius: (ctx)=> isHeadshotPoint(ctx) ? AVATAR_SIZE/2 : 4,
-        pointHoverRadius: (ctx)=> isHeadshotPoint(ctx) ? AVATAR_SIZE/2+2 : 6,
+        spanGaps: false, tension: 0.2, borderWidth: 3,
+        pointRadius: (ctx)=> isHeadshotPoint(ctx) ? AVATAR_SIZE/2 : 5,
+        pointHoverRadius: (ctx)=> isHeadshotPoint(ctx) ? AVATAR_SIZE/2+2 : 7,
         pointStyle: (ctx)=> isHeadshotPoint(ctx) ? avatars[name] : 'circle',
         pointBackgroundColor: color,
         pointBorderColor: '#fff',
-        pointBorderWidth: (ctx)=> isHeadshotPoint(ctx) ? 0 : 1,
+        pointBorderWidth: (ctx)=> isHeadshotPoint(ctx) ? 0 : 1.5,
       };
     });
 
