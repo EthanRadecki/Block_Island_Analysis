@@ -84,13 +84,6 @@ def build_pace_by_year(df):
              't2': r.T2Sec, 'run': r.RunSec} for y, r in g.iterrows()]
 
 
-def build_overall_pace(df):
-    """Legacy: originally powered the (now-filterable) 'Where the clock
-    goes' section before that section was rebuilt to compute live from
-    `explorer` client-side. Kept for reference; unused by the current UI."""
-    return {k: round(v, 1) for k, v in df[LEGS].mean().items()}
-
-
 def build_records_by_year(df):
     """Course records section: fastest man/woman per season."""
     records = []
@@ -103,25 +96,6 @@ def build_records_by_year(df):
                 entry[sex] = {'name': r['Name'], 'time': r['FinishTimeStr'], 'sec': int(r['FinishSec'])}
         records.append(entry)
     return records
-
-
-def build_top_fastest(df):
-    """Not currently rendered as its own section (superseded by the
-    records-by-year table + explorer), kept for reference."""
-    return df.nsmallest(15, 'FinishSec')[['Year', 'Name', 'Age', 'Sex', 'DivCode', 'FinishTimeStr']].to_dict(orient='records')
-
-
-def build_perfect_attendance(df):
-    """Legacy: originally its own 'Perfect Attendance' section, removed
-    per feedback that it wasn't needed. Kept here for reference."""
-    n_years = df['Year'].nunique()
-    attendance = df.groupby('Name')['Year'].nunique()
-    perfect_names = attendance[attendance == n_years].index.tolist()
-    out = []
-    for name in perfect_names:
-        g = df[df['Name'] == name].sort_values('Year')
-        out.append({'name': name, 'years': g[['Year', 'FinishTimeStr', 'FinishSec', 'OverallPlace']].to_dict(orient='records')})
-    return out
 
 
 def build_age_scatter(df):
@@ -167,13 +141,7 @@ def build_meta(df):
 
 
 def build_agegroup_stats(df):
-    """'Average time by age group' bar chart (the `agegroup` key -- still
-    live). The `pct_bucket`/`bucket_order` keys this function also returns
-    were the original 'Average time by finishing tier' bar chart, which has
-    since been replaced by the Top-N radar chart (see build_tier_by_year) --
-    they're legacy, kept only because nothing asked to remove them from the
-    payload, same as `overall_pace`/`perfect_attendance`/`top_fastest`/
-    `heatmap` below."""
+    """'Average time by age group' bar chart (the `agegroup` key)."""
     df = df.copy()
     df['AgeGroup'] = df['Age'].apply(age_group)
 
@@ -192,28 +160,9 @@ def build_agegroup_stats(df):
                             'avg_bike': round(r.avg_bike, 1), 'avg_run': round(r.avg_run, 1)}
         agegroup_json.append(row)
 
-    df['FieldSize'] = df.groupby('Year')['Name'].transform('count')
-    df['PctPlace'] = 100 * df['OverallPlace'] / df['FieldSize']
-
-    def pct_bucket(p):
-        if p <= 10: return 'Top 10%'
-        if p <= 25: return 'Top quarter (11\u201325%)'
-        if p <= 50: return 'Upper half (26\u201350%)'
-        if p <= 75: return 'Lower half (51\u201375%)'
-        return 'Back of pack (76\u2013100%)'
-    df['PctBucket'] = df['PctPlace'].apply(pct_bucket)
-    bucket_order = ['Top 10%', 'Top quarter (11\u201325%)', 'Upper half (26\u201350%)',
-                     'Lower half (51\u201375%)', 'Back of pack (76\u2013100%)']
-    pct_stats = df.groupby('PctBucket').agg(
-        n=('Name', 'count'), avg_finish=('FinishSec', 'mean'),
-        avg_swim=('SwimSec', 'mean'), avg_bike=('BikeSec', 'mean'), avg_run=('RunSec', 'mean'),
-    ).reindex(bucket_order).reset_index()
-
     return {
         'age_order': AGE_ORDER,
         'agegroup': agegroup_json,
-        'bucket_order': bucket_order,
-        'pct_bucket': pct_stats.round(1).to_dict(orient='records'),
     }
 
 
@@ -292,23 +241,6 @@ def build_bump(df):
     return bump
 
 
-def build_heatmap_legacy(df):
-    """Superseded by build_heat_detail (which adds gender-splitting and
-    sample sizes), kept for reference since it's still in the payload."""
-    df = df.copy()
-    df['AgeGroup'] = df['Age'].apply(age_group)
-    years = sorted(df['Year'].unique().tolist())
-    heat = df.groupby(['AgeGroup', 'Year'])['FinishSec'].mean().reset_index()
-    grid = []
-    for ag in AGE_ORDER:
-        row = []
-        for y in years:
-            v = heat[(heat.AgeGroup == ag) & (heat.Year == y)]['FinishSec']
-            row.append(round(v.iloc[0], 0) if len(v) else None)
-        grid.append({'group': ag, 'values': row})
-    return {'age_order': AGE_ORDER, 'years': years, 'grid': grid}
-
-
 def build_heat_detail(df):
     """The actual heatmap section: age-group x year, filterable by
     gender, with sample size attached to every cell so the UI can dim
@@ -337,24 +269,6 @@ def build_heat_detail(df):
     }
     heat_meta = {'age_order': AGE_ORDER, 'years': years}
     return heat_detail, heat_meta
-
-
-def build_age_pace_by_year(df):
-    """Used by the featured-racer 'vs. age-group average' comparison
-    (the tightest of the three lenses: controls for both the tide/course
-    effect and for the racer's own age)."""
-    df = df.copy()
-    df['AgeGroup'] = df['Age'].apply(age_group)
-    grp = df.groupby(['Year', 'AgeGroup'])[LEGS].mean().reset_index()
-    grp['n'] = df.groupby(['Year', 'AgeGroup'])['Name'].count().values
-    out = {}
-    for _, row in grp.iterrows():
-        y = str(int(row.Year))
-        out.setdefault(y, {})[row.AgeGroup] = {
-            'swim': round(row.SwimSec, 1), 't1': round(row.T1Sec, 1), 'bike': round(row.BikeSec, 1),
-            't2': round(row.T2Sec, 1), 'run': round(row.RunSec, 1), 'n': int(row.n),
-        }
-    return out
 
 
 def build_tier_by_year(df):
@@ -448,11 +362,59 @@ def build_featured_timeline(df):
     return timeline
 
 
+def build_featured_percentiles(df):
+    """Percentile comparisons for the featured-racer per-leg bar chart. For
+    each race, for each leg, computes what % of three different comparison
+    groups this racer was faster than that year:
+      - field: everyone that year, any age or sex
+      - agegroup: everyone in the same age group that year, both sexes
+      - agegroup_sex: everyone in the same age group AND sex that year --
+        the tightest comparison, since 'agegroup' alone mixes men and women
+        together even though they run at different average paces.
+    Percentile is chosen over %-of-average for this chart because it reads
+    unambiguously (\"faster than 85% of your age group\" needs no legend to
+    interpret, unlike \"91% of average\" which requires remembering that
+    below 100% means faster) and isn't skewed by a few extreme outliers the
+    way an average can be, especially in small groups.
+    """
+    df = df.copy()
+    df['AgeGroup'] = df['Age'].apply(age_group)
+
+    def percentile_faster_than(value, comparison_series):
+        n = len(comparison_series)
+        if n <= 1:
+            return None
+        n_slower = int((comparison_series > value).sum())
+        return round(100 * n_slower / (n - 1), 1)
+
+    out = {}
+    for display_name, aliases in FEATURED_NAMES.items():
+        person_races = {}
+        rows = df[df['Name'].isin(aliases)]
+        for _, row in rows.iterrows():
+            y = row['Year']
+            year_field = df[df['Year'] == y]
+            year_age = year_field[year_field['AgeGroup'] == row['AgeGroup']]
+            year_age_sex = year_age[year_age['Sex'] == row['Sex']]
+            leg_pcts = {}
+            for key, col in [('swim', 'SwimSec'), ('t1', 'T1Sec'), ('bike', 'BikeSec'),
+                              ('t2', 'T2Sec'), ('run', 'RunSec')]:
+                leg_pcts[key] = {
+                    'field': percentile_faster_than(row[col], year_field[col]),
+                    'agegroup': percentile_faster_than(row[col], year_age[col]),
+                    'agegroup_sex': percentile_faster_than(row[col], year_age_sex[col]),
+                    'n_field': len(year_field), 'n_agegroup': len(year_age), 'n_agegroup_sex': len(year_age_sex),
+                }
+            person_races[str(int(y))] = leg_pcts
+        out[display_name] = person_races
+    return out
+
+
 def build_named_racers(df):
     """'Featured racers' section -- full result history for a specific
     list of names. Some entries match multiple raw-name aliases for the
     same person (see FEATURED_NAMES)."""
-    cols = ['Year', 'Age', 'OverallPlace', 'DivCode', 'DivPlace', 'DivTotal',
+    cols = ['Year', 'Age', 'Sex', 'OverallPlace', 'DivCode', 'DivPlace', 'DivTotal',
             'FinishSec', 'FinishTimeStr', 'SwimSec', 'T1Sec', 'BikeSec', 'T2Sec', 'RunSec']
     out = []
     for display_name, aliases in FEATURED_NAMES.items():
@@ -491,22 +453,18 @@ def main():
     payload = {
         'yearly': build_yearly(df),
         'pace_by_year': build_pace_by_year(df),
-        'overall_pace': build_overall_pace(df),
         'records_by_year': build_records_by_year(df),
-        'top_fastest': build_top_fastest(df),
-        'perfect_attendance': build_perfect_attendance(df),
         'age_scatter': build_age_scatter(df),
         'explorer': build_explorer(df),
         'meta': build_meta(df),
         'agegroup_stats': build_agegroup_stats(df),
         'regression': build_regression(df),
         'bump': build_bump(df),
-        'heatmap': build_heatmap_legacy(df),
         'named_racers': build_named_racers(df),
+        'featured_percentiles': build_featured_percentiles(df),
         'featured_timeline': build_featured_timeline(df),
         'age_trend': build_age_trend(df),
         'galaxy': build_galaxy(df),
-        'age_pace_by_year': build_age_pace_by_year(df),
         'heat_detail': heat_detail,
         'heat_meta': heat_meta,
         'tier_by_year': tier_by_year,
