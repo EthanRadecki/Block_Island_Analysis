@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Block Island Triathlon Results, 2016–2026</title>
+<title>Block Island Triathlon — Results, 2016–2025</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{
@@ -391,7 +391,7 @@ footer p{font-size:12px;color:var(--faint);max-width:640px;line-height:1.6;}
         <thead><tr>
           <th data-key="Year">Year</th><th data-key="OverallPlace">Place</th><th data-key="Name">Name</th>
           <th data-key="Age">Age</th><th data-key="Sex">Sex</th><th data-key="DivCode">Div</th>
-          <th data-key="FinishSec">Finish</th><th data-key="SwimSec">Swim</th><th data-key="BikeSec">Bike</th><th data-key="RunSec">Run</th>
+          <th data-key="FinishSec">Finish</th><th data-key="SwimSec">Swim</th><th data-key="T1Sec">T1</th><th data-key="BikeSec">Bike</th><th data-key="T2Sec">T2</th><th data-key="RunSec">Run</th>
         </tr></thead>
         <tbody id="explorer-body"></tbody>
       </table>
@@ -1251,7 +1251,11 @@ function fmtTime(sec){
       return {
         label: name, data,
         borderColor: color, backgroundColor: color,
-        spanGaps: false, tension: 0.2, borderWidth: 3,
+        spanGaps: true, tension: 0.2, borderWidth: 3,
+        // a segment spanning more than one index means a year was skipped in
+        // between (e.g. Ethan Radecki has no 2024) -- dash just that segment
+        // so it reads as "bridged over a gap," not a normal consecutive year.
+        segment: { borderDash: (ctx) => (ctx.p1DataIndex - ctx.p0DataIndex > 1) ? [7,5] : undefined },
         pointRadius: (ctx)=> isHeadshotPoint(ctx) ? AVATAR_SIZE/2 : 5,
         pointHoverRadius: (ctx)=> isHeadshotPoint(ctx) ? AVATAR_SIZE/2+2 : 7,
         pointStyle: (ctx)=> isHeadshotPoint(ctx) ? avatars[name] : 'circle',
@@ -1296,7 +1300,7 @@ function fmtTime(sec){
 /* ---------------- EXPLORER ---------------- */
 (function(){
   const rows = DATA.explorer;
-  const metricCols = ['FinishSec','SwimSec','BikeSec','RunSec'];
+  const metricCols = ['FinishSec','SwimSec','T1Sec','BikeSec','T2Sec','RunSec'];
   function ageGroupOf(a){
     if(a<20) return '0-19'; if(a<25) return '20-24'; if(a<30) return '25-29'; if(a<35) return '30-34';
     if(a<40) return '35-39'; if(a<45) return '40-44'; if(a<50) return '45-49'; if(a<55) return '50-54';
@@ -1375,7 +1379,9 @@ function fmtTime(sec){
         <td class="mono" data-label="Division">${r.DivCode}</td>
         <td class="mono mc-time" data-label="Finish" style="background:${perfColor(p.FinishSec)}">${r.FinishTimeStr}</td>
         <td class="mono" data-label="Swim" style="background:${perfColor(p.SwimSec)}">${fmtTime(r.SwimSec)}</td>
+        <td class="mono" data-label="T1" style="background:${perfColor(p.T1Sec)}">${fmtTime(r.T1Sec)}</td>
         <td class="mono" data-label="Bike" style="background:${perfColor(p.BikeSec)}">${fmtTime(r.BikeSec)}</td>
+        <td class="mono" data-label="T2" style="background:${perfColor(p.T2Sec)}">${fmtTime(r.T2Sec)}</td>
         <td class="mono" data-label="Run" style="background:${perfColor(p.RunSec)}">${fmtTime(r.RunSec)}</td>
       </tr>`;
     }).join('');
