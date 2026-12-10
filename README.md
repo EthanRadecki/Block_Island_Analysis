@@ -1,14 +1,18 @@
 # Block Island Triathlon — Analysis Pipeline
 
-Reproducible code behind the results site (`index.html`). Three scripts,
-run in order, take the raw race-results spreadsheet all the way to the
-live page.
+Reproducible code behind the results site (`index.html`): every Block Island
+Triathlon finish from **2016 to 2026** (no race was held in 2020), with
+trends, records, age-group breakdowns, a searchable results table, and a
+tool to search for any racer and plot several racers side by side.
+
+Three scripts, run in order, take the raw race-results spreadsheet all the
+way to the live page.
 
 ```
-Triathlon_Data_Full.xlsx
+Triathlon_Data_Full.xlsx       (not in the repo)
         │
         ▼  01_clean_data.py
-triathlon_clean.csv            (2,953 rows — this is what's in the repo)
+data/triathlon_clean.csv       (3,393 rows, 2016–2026 — this is what's in the repo)
         │
         ▼  02_build_site_data.py
 data_payload.json              (every derived stat/table the charts use)
@@ -17,8 +21,18 @@ data_payload.json              (every derived stat/table the charts use)
 index.html                     (swaps the embedded JSON, nothing else changes)
 ```
 
-Verified: running all three against the original spreadsheet reproduces
-the currently-published `index.html` byte-for-byte.
+Running steps 2 and 3 against `data/triathlon_clean.csv` reproduces the
+data embedded in the published `index.html` exactly.
+
+## Repository layout
+
+```
+index.html                 the site: markup, styles, chart code, embedded data
+data/triathlon_clean.csv   cleaned results, one row per finisher per year
+python_files/              the three pipeline scripts
+docs/cleaning_notes.md     what was wrong with the source data and how it was fixed
+images/headshots/          photos used for the featured racers in "Compare racers"
+```
 
 ## Requirements
 
@@ -26,77 +40,120 @@ the currently-published `index.html` byte-for-byte.
 pip install pandas numpy openpyxl
 ```
 
-No other dependencies for the Python side. The site itself pulls
-Chart.js from a CDN at load time (`cdnjs.cloudflare.com`); there's no
-build step and no server — `index.html` is a single self-contained file.
+No other dependencies for the Python side. The site loads Chart.js from
+`cdnjs.cloudflare.com` and its fonts (Cormorant Infant, Work Sans) from
+Google Fonts at load time; there's no build step and no server, so
+`index.html` can be hosted anywhere static files are served (e.g. GitHub
+Pages), alongside the `images/` folder.
 
 ## 1. `01_clean_data.py`
 
 ```
-python 01_clean_data.py Triathlon_Data_Full.xlsx triathlon_clean.csv
+python python_files/01_clean_data.py Triathlon_Data_Full.xlsx data/triathlon_clean.csv
 ```
 
 Reverses two Excel autocorrect corruptions in the source file (place/total
 fractions like "15/48" getting read as dates; split times like "31:10"
 getting read as 31 hours instead of 31 minutes), then removes rows that
 were never usable individual results (relay teams, a disqualification, a
-few rows too incomplete to reconstruct). Full narrative writeup of *why*
-each fix works is in the code comments and in `cleaning_notes.md`.
+few rows too incomplete to reconstruct). The narrative writeup of *why*
+each fix works is in the code comments and in `docs/cleaning_notes.md`.
 
 Every step prints its row count, so you can see exactly where rows drop:
-2,972 raw → 2,953 final.
+3,412 raw → 3,393 final.
 
 ## 2. `02_build_site_data.py`
 
 ```
-python 02_build_site_data.py triathlon_clean.csv data_payload.json
+python python_files/02_build_site_data.py data/triathlon_clean.csv data_payload.json
 ```
 
 One function per site section — the docstring on each explains what it
 feeds and any non-obvious modeling choice (e.g. why the age-vs-time trend
-line uses a 5-year rolling average, or why "what determines your place"
-is a variance decomposition rather than a naive regression). Look here
-first if you want to understand or change any specific chart's logic.
+line uses a 5-year rolling average, or why "what decides your place" is a
+variance decomposition rather than a naive regression). Look here first if
+you want to understand or change any specific chart's logic.
 
-Earlier versions of this pipeline kept a handful of unused "legacy" fields
-around (`overall_pace`, `perfect_attendance`, `top_fastest`, the old
-non-filterable `heatmap`, and `agegroup_stats`'s `pct_bucket`/`bucket_order`)
-from sections that were later replaced or removed from the site. Since
-nothing in `index.html` referenced any of them, they've since been deleted
-from both the script and the payload rather than carried forward indefinitely.
+`build_tier_by_year` powers "Where the field separates", a radar chart
+comparing Top 5/25/100/200 finishers' swim/bike/run pace. It went through
+two earlier designs (first grouped by age+sex, then by age alone) because
+small subgroups have so few people per season that a cutoff like "Top 100"
+can silently become identical to "Top 200". The final version offers only
+year and gender filters, and the page explains the rare case where a
+small-field season + gender combination still hits that edge.
 
-The most recently added section, `build_tier_by_year`, powers "Where the
-field actually separates" — a radar chart comparing Top 5/25/100/200
-finishers' swim/bike/run pace. It went through two earlier designs before
-landing here (first grouped by age+sex, then by age alone) because small
-age or sex subgroups have few enough people per season that a cutoff like
-"Top 100" can silently become identical to "Top 200" once the cutoff
-exceeds how many people even exist in a given season -- there just aren't
-100 people to choose from some years. The final version drops age entirely
-and offers year (optional) and gender (optional) as the only filters, and
-the site's own UI detects and explains it in the rarer case where a single
-small-field season + gender combination still hits that same edge case.
+### Removed fields
+
+Fields that nothing on the page reads are deleted rather than carried
+forward:
+
+- Earlier: `overall_pace`, `perfect_attendance`, `top_fastest`, the old
+  non-filterable `heatmap`, and `agegroup_stats`'s `pct_bucket`/`bucket_order`.
+- With the "Compare racers" redesign: `named_racers`, `featured_percentiles`
+  and `featured_timeline` (ranks and percentiles are now computed in the
+  browser for *every* racer, from `explorer`), and `age_scatter` (the
+  age-vs-time chart now reads the same `explorer` rows). That cut the
+  embedded data from about 1.4 MB to about 1.05 MB.
+
+They're replaced by one small field, `featured`: the names the "Featured
+racers" button loads, plus an alias map that merges spelling variants of
+one person's name (e.g. a "Jr" added in one season's roster). Edit
+`FEATURED_NAMES` at the top of the script to change either. A photo shows
+on the chart for a featured racer if `images/headshots/First_Last.png`
+exists.
 
 ## 3. `03_update_html_data.py`
 
 ```
-python 03_update_html_data.py index.html data_payload.json index.html
+python python_files/03_update_html_data.py index.html data_payload.json index.html
 ```
 
 Finds the `<script id="data-payload" type="application/json">` tag in
-`index.html` and replaces its contents with a fresh payload, leaving
-every other line of the file untouched. This is how you'd push a new
-season's results: append the new rows to the raw spreadsheet, rerun all
-three scripts, redeploy the resulting `index.html`.
+`index.html` and replaces its contents with a fresh payload, leaving every
+other line of the file untouched. To add a new season: append its rows to
+the raw spreadsheet, rerun all three scripts, redeploy `index.html`. Season
+counts, year ranges and totals on the page are read from the data, so no
+copy needs editing by hand.
+
+## The page
+
+Sections, top to bottom: a hero with headline numbers and finishers per
+season, a "Find a racer" search, then six chapters — **Year by year**,
+**Inside the race**, **Age & gender**, **Records**, **Compare racers**, and
+**All results** — reachable from the sticky top navigation.
+
+The look borrows from the Block Island tourism site
+([blockislandinfo.com](https://www.blockislandinfo.com/)): its harbor and
+sea blues, navy, coral accent and sand, its Cormorant Infant headings over
+Work Sans body text, the dashed-line dividers and pill-shaped buttons.
+
+### Compare racers
+
+Search any racer (from the hero search, the Compare section, or the
+"+ Compare" button on any row of All results), add as many as 12, and plot
+them across every season they raced: place that year, time, % of the field
+beaten, or % of their own age group + gender beaten, for the whole race or
+any single leg. An "At a glance" table and a per-racer history card (with
+per-leg percentile charts) sit under the chart. The selection is kept in
+the page address (`?racers=…`) so a comparison can be shared as a link.
+
+People are identified in the browser by name (after aliases), gender and a
+consistent birth year (race year minus age, within 3 years), so different
+people who share a name (three different racers share one name in 2025 alone) stay separate
+and are labelled with an approximate birth year.
 
 ## Where the chart code lives
 
-There's no separate JS/chart file — all of it is inline in `index.html`,
-in the plain (non-JSON) `<script>` tag right after the data payload. It's
-organized as one IIFE per site section, in the same top-to-bottom order
-the sections appear on the page (hero wave → pace chart → year-over-year
-comparison → leg breakdown → age groups → tiers → impact regression →
-records → bump chart → heatmap → age scatter → galaxy → featured racers →
-explorer table). Each IIFE reads its slice of `DATA` and renders directly
-into the DOM — nothing is minified or built, so it reads the same in the
-browser's dev tools as it does in the source file.
+All of it is inline in `index.html`, in the plain `<script>` tag right
+after the data payload: shared helpers and the `PEOPLE` index first, then
+one IIFE per section in page order (hero wave → pace → year-over-year →
+where the clock goes → age groups → field separation → what decides your
+place → records → rankings during the race → heatmap → age scatter →
+divisions → compare racers → all results). Nothing is minified or built,
+so it reads the same in the browser's dev tools as in the source file.
+
+## A note on suspected shortened bike legs
+
+`docs/cleaning_notes.md` describes a check for results that look like one
+bike lap instead of two. Eleven results fit the pattern; they are described
+without naming anyone, and nothing in the data was changed because of them.
