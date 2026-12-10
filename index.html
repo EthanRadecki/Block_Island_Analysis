@@ -199,6 +199,15 @@ details.howto > div{margin-top:8px;padding:12px 16px;background:var(--surface);b
 }
 .explorer-controls input{flex:1 1 220px;}
 .explorer-controls input:focus,.explorer-controls select:focus{border-color:var(--harbor);outline:none;}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--ink);min-height:44px;margin-left:auto;user-select:none;}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px;}
+.toggle .track{width:42px;height:24px;border-radius:9999px;background:#D9D2C6;position:relative;transition:background .15s;flex-shrink:0;}
+.toggle .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s;}
+.toggle input:checked + .track{background:var(--sea);}
+.toggle input:checked + .track::after{transform:translateX(18px);}
+.toggle input:focus-visible + .track{outline:2px solid var(--coral-deep);outline-offset:2px;}
+.toggle.off{opacity:0.45;cursor:default;}
+@media (max-width:600px){ .toggle{margin-left:0;} }
 .ctl-label{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--faint);font-weight:600;}
 
 /* leg bars */
@@ -220,8 +229,13 @@ details.howto > div{margin-top:8px;padding:12px 16px;background:var(--surface);b
 
 /* records */
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
-.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;border-top:4px solid var(--coral);}
-.stat-card h3{font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--faint);margin-bottom:6px;font-weight:600;}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;}
+.stat-card h3{font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--faint);margin-bottom:10px;font-weight:600;}
+/* a small hand-drawn wave under each label, in place of a colored top bar */
+.stat-card h3::after,.wave-mark{
+  content:"";display:block;width:64px;height:8px;margin-top:8px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 4 Q4 0.5 8 4 T16 4' fill='none' stroke='%23F28F66' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center;
+}
 .stat-card .big{font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1.05;color:var(--sea);}
 .stat-card .sub{font-size:14px;color:var(--muted);margin-top:4px;}
 .records-table{width:100%;font-size:14px;border-collapse:collapse;}
@@ -288,7 +302,8 @@ details.howto > div{margin-top:8px;padding:12px 16px;background:var(--surface);b
 
 .racer-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;}
 .racer-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;flex-wrap:wrap;gap:6px;}
-.racer-name{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--sea);line-height:1.1;}
+.racer-name{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--sea);line-height:1.1;display:flex;align-items:center;gap:10px;}
+.racer-name .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
 .racer-meta{font-size:13px;color:var(--faint);}
 .racer-table{width:100%;font-size:13.5px;border-collapse:collapse;}
 .racer-table th{text-align:left;font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:0.08em;padding:6px;border-bottom:2px solid var(--line);white-space:nowrap;}
@@ -392,9 +407,9 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
     <p class="hero-sub" id="hero-sub">Every result since 2016: a quarter-mile swim, a 12-mile bike, and a 4-mile run.</p>
     <div class="hero-stats" id="hero-stats"></div>
     <div class="wave-wrap">
-      <svg id="wave-svg" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-label="Finishers per season"></svg>
+      <svg id="wave-svg" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-label="Finishers per year"></svg>
       <div class="wave-years" id="wave-years"></div>
-      <p class="wave-label">Finishers per season · no race in 2020</p>
+      <p class="wave-label">Finishers per year · no race in 2020</p>
     </div>
   </div>
   <svg class="hero-bottom" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
@@ -421,12 +436,12 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
     <div class="chapter-head">
       <span class="eyebrow">Chapter one</span>
       <h2>Year by Year</h2>
-      <p>How the race has changed from season to season, and how much of that is the course rather than the racers.</p>
+      <p>How the race has changed from year to year, and how much of that is the course rather than the racers.</p>
       <div class="dash-rule"></div>
     </div>
 
     <section id="pace">
-      <div class="section-head"><h2>Finish times by year</h2><p class="note">The middle-of-the-pack time and the winning time, each season.</p></div>
+      <div class="section-head"><h2>Finish times by year</h2><p class="note">The middle-of-the-pack time and the winning time, each year.</p></div>
       <div class="card chart-card"><canvas id="paceChart"></canvas></div>
     </section>
 
@@ -487,7 +502,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
       <div class="section-head">
         <h2>Where the field separates</h2>
         <p class="note">How much slower each leg gets as you move from the Top 5 to the Top 200.</p>
-        <details class="howto"><summary>How to read this</summary><div id="tiers-note">Each cutoff's swim, bike, and run pace is shown as a percentage of the Top 5's pace on that leg, so the Top 5 always sit at 100% (the innermost triangle). The further a leg stretches outward at looser cutoffs, the more that leg separates the front of the race from everyone else. "Top N" is taken within each season first, so a fast or slow course year can't skew it.</div></details>
+        <details class="howto"><summary>How to read this</summary><div id="tiers-note">Each cutoff's swim, bike, and run pace is shown as a percentage of the Top 5's pace on that leg, so the Top 5 always sit at 100% (the innermost triangle). The further a leg stretches outward at looser cutoffs, the more that leg separates the front of the race from everyone else. "Top N" is taken within each year first, so a fast or slow course year can't skew it.</div></details>
       </div>
       <div class="explorer-controls">
         <select id="tier-year-filter" aria-label="Year"><option value="ALL">All years</option></select>
@@ -516,7 +531,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
     <div class="chapter-head">
       <span class="eyebrow">Chapter three</span>
       <h2>Age &amp; Gender</h2>
-      <p>How finish times change with age, for men and women, and across every season.</p>
+      <p>How finish times change with age, for men and women, and across every year.</p>
       <div class="dash-rule"></div>
     </div>
 
@@ -550,7 +565,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
       <div class="section-head">
         <h2>Every division at a glance</h2>
         <p class="note">One bubble per age group and gender. Bigger means more racers; coral means faster.</p>
-        <details class="howto"><summary>How to read this</summary><div>Bubbles are grouped by age rather than by the race's own division codes, because those codes changed across seasons for younger racers (M0014, M1519 and M1824 all describe roughly the same under-20 band). Colour is by rank, not by raw time, so a few much slower older groups don't wash out the smaller differences between everyone else.</div></details>
+        <details class="howto"><summary>How to read this</summary><div>Bubbles are grouped by age rather than by the race's own division codes, because those codes changed across years for younger racers (M0014, M1519 and M1824 all describe roughly the same under-20 band). Colour is by rank, not by raw time, so a few much slower older groups don't wash out the smaller differences between everyone else.</div></details>
       </div>
       <div class="card">
         <div class="bump-svg-wrap"><svg id="galaxy-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet"></svg></div>
@@ -566,7 +581,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
     <div class="chapter-head">
       <span class="eyebrow">Chapter four</span>
       <h2>Records</h2>
-      <p>Course records and every season's winners.</p>
+      <p>Course records and every year's winners.</p>
       <div class="dash-rule"></div>
     </div>
     <section>
@@ -589,7 +604,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
     <div class="chapter-head">
       <span class="eyebrow">Chapter five</span>
       <h2>Compare Racers</h2>
-      <p>Search for anyone, add as many people as you like, and plot them across every season they raced.</p>
+      <p>Search for anyone, add as many people as you like, and plot them across every year they raced.</p>
       <div class="dash-rule"></div>
     </div>
 
@@ -625,6 +640,11 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
           <option value="pct_field">% of field beaten</option>
           <option value="pct_agesex">% of age group + gender beaten</option>
         </select>
+        <label class="toggle" id="cmp-photos-wrap" title="Featured racers have a photo at their latest result">
+          <input type="checkbox" id="cmp-photos" checked>
+          <span class="track" aria-hidden="true"></span>
+          Show photos
+        </label>
       </div>
       <div class="card chart-card chart-card-xl"><canvas id="cmpChart"></canvas><div class="cmp-empty" id="cmp-empty" hidden><div><strong>No one selected yet</strong>Search for a name above, or tap “Featured racers”.</div></div></div>
       <p class="rb-meta" id="cmp-note"></p>
@@ -632,7 +652,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
       <div class="card" style="margin-top:18px;" id="cmp-summary-card">
         <div class="section-head" style="margin-bottom:6px;"><h3 class="sh">At a glance</h3><p class="note">Tap a row to see that racer's full history below.</p></div>
         <div class="table-scroll" style="border:none;"><table class="summary-table" id="cmp-summary"></table></div>
-        <p class="rb-meta">“Typical % beaten” is the middle value, across a racer's seasons, of the share of their own age group and gender they finished ahead of. “Strongest leg” uses the same measure for swim, bike and run.</p>
+        <p class="rb-meta">“Typical % beaten” is the middle value, across the years a racer has raced, of the share of their own age group and gender they finished ahead of. “Strongest leg” uses the same measure for swim, bike and run.</p>
       </div>
 
       <div id="racer-detail" style="margin-top:18px;"></div>
@@ -687,7 +707,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
       <p>Relay teams, a disqualification, and a few incomplete entries were removed. Two Excel autocorrect problems in the source spreadsheet were reversed: places like “15/48” that had turned into dates, and “31:10” splits read as 31 hours.</p>
       <div class="dash-light"></div>
       <h4>Possible shortened bike legs</h4>
-      <p>The bike course is two laps. Eleven results have a bike split that fits riding one lap instead of two, judged against the racer's own other seasons or their swim and run. Only one of them changed a division placing. This is a statistical pattern, not proof, so those results are left exactly as recorded and aren't singled out on this page.</p>
+      <p>The bike course is two laps. Eleven results have a bike split that fits riding one lap instead of two, judged against the racer's own other years or their swim and run. Only one of them changed a division placing. This is a statistical pattern, not proof, so those results are left exactly as recorded and aren't singled out on this page.</p>
     </div>
     <div>
       <h4>Method &amp; code</h4>
@@ -706,7 +726,7 @@ footer.site .dash-light{height:2px;background:var(--dash-light) repeat-x left ce
 const DATA = JSON.parse(document.getElementById('data-payload').textContent);
 
 /* ---------------- DYNAMIC TEXT ----------------
-   Season range and totals come from the data, so adding a season and
+   Year range and totals come from the data, so adding a year and
    rerunning the pipeline updates the copy automatically. */
 (function(){
   const years = DATA.meta.years;
@@ -715,7 +735,7 @@ const DATA = JSON.parse(document.getElementById('data-payload').textContent);
   document.title = `Block Island Triathlon — Results, ${first}–${last}`;
   document.getElementById('hero-eyebrow').textContent = `${first}–${last}`;
   document.getElementById('hero-sub').textContent =
-    `Every result from ${DATA.meta.n_years} seasons of a quarter-mile swim, a 12-mile bike, and a 4-mile run. ${total} finishes, all searchable below.`;
+    `Every result from ${DATA.meta.n_years} years of a quarter-mile swim, a 12-mile bike, and a 4-mile run. ${total} finishes, all searchable below.`;
   document.getElementById('explorer-note').textContent =
     `All ${total} finishes. Tap a column to sort, or "+ Compare" to add someone to the comparison chart. Times are shaded green (faster) to coral (slower) against everyone matching your filters.`;
   document.getElementById('footer-source').textContent =
@@ -756,10 +776,10 @@ function showToast(html, href){
    attaches per-row ranks and percentiles used by "Compare racers".
 
    Identity: same name (after merging known aliases, e.g. a "Jr" added in
-   one season) + same gender + a consistent birth year (race year minus
+   one year) + same gender + a consistent birth year (race year minus
    age, within 3 years). That keeps, say, three different racers named
-   Daniel Sullivan in one season apart, while one person racing across
-   many seasons stays together.
+   Daniel Sullivan in one year apart, while one person racing across
+   many years stays together.
 
    Per row, for each leg (and the whole race):
      rank : 1 + number of finishers that year who were strictly faster
@@ -891,7 +911,7 @@ const PEOPLE = (function(){
   const stats = [
     {num: meta.total_results.toLocaleString(), lbl:'results'},
     {num: meta.unique_racers.toLocaleString(), lbl:'unique racers'},
-    {num: meta.n_years, lbl:'seasons'},
+    {num: meta.n_years, lbl:'years'},
     {num: (growth>=0?'+':'')+growth+'%', lbl:'field growth'},
   ];
   document.getElementById('hero-stats').innerHTML = stats.map(s=>
@@ -906,12 +926,20 @@ const PEOPLE = (function(){
   const xOf = i => padL + i*(w-padL-padR)/(counts.length-1);
   const yOf = c => padT + plotH - (c-niceMin)/((niceMax-niceMin)||1)*plotH;
   const pts = counts.map((c,i)=>[xOf(i), yOf(c)]);
-  let d = `M ${pts[0][0]},${pts[0][1]}`;
-  for(let i=0;i<pts.length-1;i++){
-    const [x0,y0]=pts[i],[x1,y1]=pts[i+1], mx=(x0+x1)/2, my=(y0+y1)/2;
-    d += ` Q ${x0},${y0} ${mx},${my}`;
+  const n = pts.length, dx = [], m = [], t = [];
+  for(let i=0;i<n-1;i++){ dx[i] = pts[i+1][0]-pts[i][0]; m[i] = (pts[i+1][1]-pts[i][1])/dx[i]; }
+  t[0] = m[0]; t[n-1] = m[n-2];
+  for(let i=1;i<n-1;i++) t[i] = (m[i-1]*m[i] <= 0) ? 0 : (m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){
+    if(m[i]===0){ t[i]=0; t[i+1]=0; continue; }
+    const a = t[i]/m[i], b = t[i+1]/m[i], h = a*a + b*b;
+    if(h > 9){ const k = 3/Math.sqrt(h); t[i] = k*a*m[i]; t[i+1] = k*b*m[i]; }
   }
-  d += ` T ${pts[pts.length-1][0]},${pts[pts.length-1][1]}`;
+  let d = `M ${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<n-1;i++){
+    const [x0,y0] = pts[i], [x1,y1] = pts[i+1], h3 = dx[i]/3;
+    d += ` C ${x0+h3},${y0+t[i]*h3} ${x1-h3},${y1-t[i+1]*h3} ${x1},${y1}`;
+  }
   const areaD = d + ` L ${pts[pts.length-1][0]},${padT+plotH} L ${pts[0][0]},${padT+plotH} Z`;
   const gridVals = [niceMin, Math.round((niceMin+niceMax)/2/10)*10, niceMax];
   const gridLines = gridVals.map(v=>{
@@ -950,7 +978,7 @@ const PEOPLE = (function(){
     options:{ responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{labels:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}}},
         tooltip:{backgroundColor:'#fff',titleColor:COLORS.ink,bodyColor:COLORS.ink,borderColor:COLORS.line,borderWidth:1} },
-      scales:{ x:{grid:{color:COLORS.line},ticks:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}},title:{display:true,text:'Season',color:COLORS.muted}},
+      scales:{ x:{grid:{color:COLORS.line},ticks:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}},title:{display:true,text:'Year',color:COLORS.muted}},
                y:{grid:{color:COLORS.line},ticks:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}},title:{display:true,text:'Minutes to finish',color:COLORS.muted,font:{size:12}}} }
     }
   });
@@ -985,7 +1013,7 @@ const PEOPLE = (function(){
         plugins:{ legend:{labels:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:12}}},
           tooltip:{backgroundColor:'#fff',titleColor:COLORS.ink,bodyColor:COLORS.ink,borderColor:COLORS.line,borderWidth:1,
             callbacks:{label:(ctx)=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}${suffix}`} } },
-        scales:{ x:{grid:{color:COLORS.line},ticks:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}},title:{display:true,text:'Season',color:COLORS.muted}},
+        scales:{ x:{grid:{color:COLORS.line},ticks:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}},title:{display:true,text:'Year',color:COLORS.muted}},
                  y:{grid:{color:COLORS.line},ticks:{color:COLORS.muted,font:{family:"'Work Sans',sans-serif",size:11}},title:{display:true,text: mode==='pct' ? 'Change vs. 2016 (%)' : 'Average minutes',color:COLORS.muted}} }
       }
     });
@@ -1003,7 +1031,7 @@ const PEOPLE = (function(){
   const swimSwing = Math.max(...pctSeries.swim.map(Math.abs));
   const runSwing = Math.max(...pctSeries.run.map(Math.abs));
   document.getElementById('yearcompare-insight').innerHTML =
-    `<strong>The bike leg — the only one with a truly fixed distance — moves at most ${bikeSwing.toFixed(0)}% from its 2016 average across all ${DATA.meta.n_years} seasons.</strong> `+
+    `<strong>The bike leg — the only one with a truly fixed distance — moves at most ${bikeSwing.toFixed(0)}% from its 2016 average across all ${DATA.meta.n_years} years.</strong> `+
     `The swim swings as much as ${swimSwing.toFixed(0)}%, and the run as much as ${runSwing.toFixed(0)}%. `+
     `Since the field's overall fitness would be expected to move every leg by a similar amount, the fact that bike stays nearly flat while swim and run swing widely points to the course itself — not the racers — as the main reason some years read faster than others.`;
 })();
@@ -1163,7 +1191,7 @@ const PEOPLE = (function(){
       const spreads = {swim:100*c200.swim/base.swim, bike:100*c200.bike/base.bike, run:100*c200.run/base.run};
       const widest = Object.entries(spreads).sort((a,b)=>b[1]-a[1])[0];
       const whoSex = sexKey==='ALL'?'everyone':sexKey==='M'?'men':'women';
-      const yearPhrase = yearKey==='ALL' ? `across all ${DATA.meta.n_years} seasons` : `in ${yearKey}`;
+      const yearPhrase = yearKey==='ALL' ? `across all ${DATA.meta.n_years} years` : `in ${yearKey}`;
       const totalAvailable = c200.n;
       const saturated = CUTOFFS.filter(n => series[String(n)] && series[String(n)].n === totalAvailable);
 
@@ -1223,7 +1251,7 @@ const PEOPLE = (function(){
   recs.forEach(r=>{ if(r.M) counts[r.M.name]=(counts[r.M.name]||0)+1; });
   const kingEntry = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
   document.getElementById('king-name').textContent = kingEntry[0];
-  document.getElementById('king-sub').textContent = `${kingEntry[1]} of ${recs.length} seasons`;
+  document.getElementById('king-sub').textContent = `${kingEntry[1]} of ${recs.length} years`;
   const bestM = recs.filter(r=>r.M).sort((a,b)=>a.M.sec-b.M.sec)[0];
   const bestF = recs.filter(r=>r.F).sort((a,b)=>a.F.sec-b.F.sec)[0];
   document.getElementById('crec-m').textContent = bestM.M.time;
@@ -1541,7 +1569,24 @@ const Compare = (function(){
     img.onload = ()=>{ avatars[p.id] = {img, canvas: makeCircularAvatar(img, colorOf[p.id])}; if(chart) chart.update(); };
     img.src = `images/headshots/${p.name.trim().split(/\s+/).join('_')}.png`;
   }
+  const photosBox = document.getElementById('cmp-photos');
+  const photosWrap = document.getElementById('cmp-photos-wrap');
+  let photosOn = true;
+  try{ photosOn = localStorage.getItem('bi-cmp-photos') !== 'off'; }catch(e){}
+  photosBox.checked = photosOn;
+  photosBox.addEventListener('change', ()=>{
+    photosOn = photosBox.checked;
+    try{ localStorage.setItem('bi-cmp-photos', photosOn ? 'on' : 'off'); }catch(e){}
+    renderChart();
+  });
+  function syncPhotoToggle(){
+    const any = selected.some(id=>featuredNames.has(PEOPLE.byId[id].name));
+    photosWrap.classList.toggle('off', !any);
+    photosBox.disabled = !any;
+    photosWrap.title = any ? 'Show or hide photos for featured racers' : 'Photos are only available for featured racers';
+  }
   function avatarFor(p){
+    if(!photosOn) return null;
     const a = avatars[p.id];
     if(!a) return null;
     if(a.color !== colorOf[p.id]){ a.canvas = makeCircularAvatar(a.img, colorOf[p.id]); a.color = colorOf[p.id]; }
@@ -1705,7 +1750,7 @@ const Compare = (function(){
       `Showing the ${LEG_LABEL[leg]}. ` +
       (mode==='rank' ? 'Place is among all finishers that year, men and women together. ' : '') +
       (isPct ? 'Percentages compare each racer with everyone who raced that same year, so tide-affected swim and run distances don\'t skew things. ' : '') +
-      (gaps ? 'Dashed segments skip seasons a racer missed. ' : '') +
+      (gaps ? 'Dashed segments skip years a racer missed. ' : '') +
       'Higher on the chart is always better.';
   }
   els.leg.addEventListener('change', renderChart);
@@ -1727,14 +1772,14 @@ const Compare = (function(){
       return `<tr data-id="${id}" class="${id===viewing?'viewing':''}">
         <td data-label="Racer"><span class="who"><span class="dot" style="background:${colorOf[id]}"></span>${p.label}</span></td>
         <td data-label="Races">${p.rows.length}</td>
-        <td data-label="Seasons">${span}</td>
+        <td data-label="Years">${span}</td>
         <td data-label="Best time">${best.FinishTimeStr} <span style="color:var(--faint)">(${best.Year})</span></td>
         <td data-label="Best place">${bestPlace._m.rank.total} <span style="color:var(--faint)">of ${bestPlace._m.nField} (${bestPlace.Year})</span></td>
         <td data-label="Typical">${med==null?'—':Math.round(med)+'%'}</td>
         <td data-label="Strongest leg">${strongest ? strongest[0][0].toUpperCase()+strongest[0].slice(1) : '—'}</td>
       </tr>`;
     }).join('');
-    els.summary.innerHTML = `<thead><tr><th>Racer</th><th>Races</th><th>Seasons</th><th>Best time</th><th>Best place</th><th>Typical % beaten</th><th>Strongest leg</th></tr></thead><tbody>${rowsHtml}</tbody>`;
+    els.summary.innerHTML = `<thead><tr><th>Racer</th><th>Races</th><th>Years</th><th>Best time</th><th>Best place</th><th>Typical % beaten</th><th>Strongest leg</th></tr></thead><tbody>${rowsHtml}</tbody>`;
   }
   els.summary.addEventListener('click', e=>{
     const tr = e.target.closest('tbody tr'); if(!tr) return;
@@ -1818,8 +1863,8 @@ const Compare = (function(){
       </div>`;
     }
     els.detail.innerHTML = `
-      <div class="racer-card" style="border-top:4px solid ${colorOf[viewing]};">
-        <div class="racer-head"><div class="racer-name">${p.label}</div><div class="racer-meta">${races.length} race${races.length>1?'s':''} on record · best ${best.FinishTimeStr} (${best.Year})</div></div>
+      <div class="racer-card">
+        <div class="racer-head"><div class="racer-name"><span class="dot" style="background:${colorOf[viewing]}"></span>${p.label}</div><div class="racer-meta">${races.length} race${races.length>1?'s':''} on record · best ${best.FinishTimeStr} (${best.Year})</div></div>
         <div class="table-scroll" style="border:none;"><table class="racer-table">
           <tr><th>Year</th><th>Age</th><th>Place</th><th>Division</th><th>Finish</th><th>Swim</th><th>T1</th><th>Bike</th><th>T2</th><th>Run</th><th>Mix</th></tr>
           ${rows}
@@ -1851,7 +1896,7 @@ const Compare = (function(){
   }
 
   function update(){
-    renderChips(); renderChart(); renderSummary(); renderDetail(); syncURL();
+    renderChips(); syncPhotoToggle(); renderChart(); renderSummary(); renderDetail(); syncURL();
     listeners.forEach(fn=>fn());
   }
 

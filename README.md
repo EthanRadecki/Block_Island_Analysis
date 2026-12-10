@@ -77,10 +77,10 @@ you want to understand or change any specific chart's logic.
 `build_tier_by_year` powers "Where the field separates", a radar chart
 comparing Top 5/25/100/200 finishers' swim/bike/run pace. It went through
 two earlier designs (first grouped by age+sex, then by age alone) because
-small subgroups have so few people per season that a cutoff like "Top 100"
+small subgroups have so few people per year that a cutoff like "Top 100"
 can silently become identical to "Top 200". The final version offers only
 year and gender filters, and the page explains the rare case where a
-small-field season + gender combination still hits that edge.
+small-field year + gender combination still hits that edge.
 
 ### Removed fields
 
@@ -97,7 +97,7 @@ forward:
 
 They're replaced by one small field, `featured`: the names the "Featured
 racers" button loads, plus an alias map that merges spelling variants of
-one person's name (e.g. a "Jr" added in one season's roster). Edit
+one person's name (e.g. a "Jr" added in one year's roster). Edit
 `FEATURED_NAMES` at the top of the script to change either. A photo shows
 on the chart for a featured racer if `images/headshots/First_Last.png`
 exists.
@@ -110,15 +110,15 @@ python python_files/03_update_html_data.py index.html data_payload.json index.ht
 
 Finds the `<script id="data-payload" type="application/json">` tag in
 `index.html` and replaces its contents with a fresh payload, leaving every
-other line of the file untouched. To add a new season: append its rows to
-the raw spreadsheet, rerun all three scripts, redeploy `index.html`. Season
+other line of the file untouched. To add a new year: append its rows to
+the raw spreadsheet, rerun all three scripts, redeploy `index.html`. Year
 counts, year ranges and totals on the page are read from the data, so no
 copy needs editing by hand.
 
 ## The page
 
 Sections, top to bottom: a hero with headline numbers and finishers per
-season, a "Find a racer" search, then six chapters — **Year by year**,
+year, a "Find a racer" search, then six chapters — **Year by year**,
 **Inside the race**, **Age & gender**, **Records**, **Compare racers**, and
 **All results** — reachable from the sticky top navigation.
 
@@ -131,9 +131,9 @@ Work Sans body text, the dashed-line dividers and pill-shaped buttons.
 
 Search any racer (from the hero search, the Compare section, or the
 "+ Compare" button on any row of All results), add as many as 12, and plot
-them across every season they raced: place that year, time, % of the field
+them across every year they raced: place that year, time, % of the field
 beaten, or % of their own age group + gender beaten, for the whole race or
-any single leg. An "At a glance" table and a per-racer history card (with
+any single leg. A "Show photos" switch puts the featured racers' headshots on their latest point, or hides them (the choice is remembered in the browser). An "At a glance" table and a per-racer history card (with
 per-leg percentile charts) sit under the chart. The selection is kept in
 the page address (`?racers=…`) so a comparison can be shared as a link.
 

@@ -38,7 +38,7 @@ only one lap while still finishing officially — and if that rider isn't fast e
 for the resulting time to look impossibly fast in isolation, it can pass through
 timing review unnoticed. We went looking for this after one result stood out: a
 racer near the back of the field on both the swim and the run who posted one of the
-fastest bike splits of that season.
+fastest bike splits of that year.
 
 **Method 1 — cross-discipline mismatch.** For every result, rank the racer's swim,
 bike, and run times as a percentile within their own year+sex field, and flag anyone
@@ -58,11 +58,11 @@ controls for individual ability, but only works for repeat racers.
 suspicious 55–70%-of-normal range.
 
 - **One is a meaningfully strong case.** A repeat racer whose bike split in one
-  season came in at roughly 58% of their own, very consistent, time from their other
-  seasons — and that result changed the outcome of a small age-group division.
+  year came in at roughly 58% of their own, very consistent, time from their other
+  years — and that result changed the outcome of a small age-group division.
 - **The other ten** are numerically similar but didn't affect any placing that
   matters; none is a podium finish. Several have an ordinary explanation. For example,
-  one multi-year racer posts a near-identical, strong bike split every single season
+  one racer who has raced many times posts a near-identical, strong bike split every year
   alongside middling swim and run times: a genuinely strong cyclist, and exactly the
   profile Method 1 can't tell apart from a shortcut.
 
