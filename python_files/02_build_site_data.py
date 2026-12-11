@@ -38,8 +38,6 @@ FEATURED_NAMES = {
     'Charlie Gorman': ['Charlie Gorman'],
     'Logan Radecki': ['Logan Radecki'],
 }
-FEATURED_NAME_ALIASES = {alias for aliases in FEATURED_NAMES.values() for alias in aliases}
-ALIAS_TO_CANONICAL = {alias: canonical for canonical, aliases in FEATURED_NAMES.items() for alias in aliases}
 
 
 def age_group(a):
@@ -208,34 +206,6 @@ def build_regression(df):
     }
 
 
-def build_bump(df):
-    """'How rankings shift during the race' section. For each year: that
-    season's top 5 overall finishers, plus any of the featured racers who
-    raced that year (deduplicated), each with their rank right after the
-    swim, right after the bike, and at the finish."""
-    bump = {}
-    for y, g in df.groupby('Year'):
-        g = g.copy()
-        g['t_swim'] = g['SwimSec']
-        g['t_bike'] = g['SwimSec'] + g['T1Sec'] + g['BikeSec']
-        g['t_finish'] = g['FinishSec']
-        g['r_swim'] = g['t_swim'].rank(method='min').astype(int)
-        g['r_bike'] = g['t_bike'].rank(method='min').astype(int)
-        g['r_finish'] = g['t_finish'].rank(method='min').astype(int)
-
-        top5 = g.nsmallest(5, 'r_finish')
-        featured_this_year = g[g['Name'].isin(FEATURED_NAME_ALIASES)]
-        combined = pd.concat([top5, featured_this_year]).drop_duplicates(subset=['Name'])
-        combined = combined.sort_values('r_finish')
-        rows = combined[['Name', 'r_swim', 'r_bike', 'r_finish']].copy()
-        rows['featured'] = rows['Name'].isin(FEATURED_NAME_ALIASES)
-        # show the canonical display name for featured racers even if this
-        # year's roster used a slightly different spelling/suffix
-        rows['Name'] = rows['Name'].map(lambda n: ALIAS_TO_CANONICAL.get(n, n))
-        bump[str(int(y))] = rows.to_dict(orient='records')
-    return bump
-
-
 def build_heat_detail(df):
     """The actual heatmap section: age-group x year, filterable by
     gender, with sample size attached to every cell so the UI can dim
@@ -380,7 +350,6 @@ def main():
         'meta': build_meta(df),
         'agegroup_stats': build_agegroup_stats(df),
         'regression': build_regression(df),
-        'bump': build_bump(df),
         'featured': build_featured(df),
         'age_trend': build_age_trend(df),
         'galaxy': build_galaxy(df),

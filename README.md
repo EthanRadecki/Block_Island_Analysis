@@ -91,7 +91,8 @@ forward:
   non-filterable `heatmap`, and `agegroup_stats`'s `pct_bucket`/`bucket_order`.
 - With the "Compare racers" redesign: `named_racers`, `featured_percentiles`
   and `featured_timeline` (ranks and percentiles are now computed in the
-  browser for *every* racer, from `explorer`), and `age_scatter` (the
+  browser for *every* racer, from `explorer`), `bump` (race positions,
+  likewise), and `age_scatter` (the
   age-vs-time chart now reads the same `explorer` rows). That cut the
   embedded data from about 1.4 MB to about 1.05 MB.
 
@@ -133,7 +134,15 @@ Search any racer (from the hero search, the Compare section, or the
 "+ Compare" button on any row of All results), add as many as 12, and plot
 them across every year they raced: place that year, time, % of the field
 beaten, or % of their own age group + gender beaten, for the whole race or
-any single leg. A "Show photos" switch puts the featured racers' headshots on their latest point, or hides them (the choice is remembered in the browser). An "At a glance" table and a per-racer history card (with
+any single leg. A "Show photos" switch puts the featured racers' headshots on their latest point, or hides them (the choice is remembered in the browser). Below the chart, "Leg by leg through one race" follows the selected racers'
+place after the swim, bike and finish (optionally after each transition
+too) in any year they raced, placed among everyone, their gender, or their
+age group + gender, with the year's top 5 as grey context lines and a
+table of places gained or lost on each leg. Tapping a point on the main
+chart, or a year in a racer's history, jumps it to that race; tapping a
+line opens that racer's history. It replaces the old fixed "How rankings
+shift during the race" chart, and its places match that chart's exactly.
+An "At a glance" table and a per-racer history card (with
 per-leg percentile charts) sit under the chart. The selection is kept in
 the page address (`?racers=…`) so a comparison can be shared as a link.
 
@@ -148,7 +157,7 @@ All of it is inline in `index.html`, in the plain `<script>` tag right
 after the data payload: shared helpers and the `PEOPLE` index first, then
 one IIFE per section in page order (hero wave → pace → year-over-year →
 where the clock goes → age groups → field separation → what decides your
-place → records → rankings during the race → heatmap → age scatter →
+place → records → heatmap → age scatter →
 divisions → compare racers → all results). Nothing is minified or built,
 so it reads the same in the browser's dev tools as in the source file.
 
