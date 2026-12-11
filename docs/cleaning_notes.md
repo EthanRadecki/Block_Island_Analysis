@@ -36,16 +36,16 @@ Backfilled using: true_split = FinishTime − (sum of other 4 known-good legs).
 The bike leg is two laps of a fixed road course. It's possible for someone to ride
 only one lap while still finishing officially — and if that rider isn't fast enough
 for the resulting time to look impossibly fast in isolation, it can pass through
-timing review unnoticed. We went looking for this after a specific result (Dana
-Furlong, 2026) looked odd: one of the slowest swimmers and runners in the men's
-field that year, but the single fastest men's bike split of the whole season.
+timing review unnoticed. We went looking for this after one result stood out: a
+racer near the back of the field on both the swim and the run who posted one of the
+fastest bike splits of that year.
 
 **Method 1 — cross-discipline mismatch.** For every result, rank the racer's swim,
 bike, and run times as a percentile within their own year+sex field, and flag anyone
 whose bike percentile is far better than the average of their own swim and run
-percentiles. This works for single-race entrants like Furlong, but has a real false-
-positive problem: it can't tell a shortened bike apart from someone who's just a
-strong cyclist and a weak swimmer/runner (a completely normal athlete profile).
+percentiles. This works for single-race entrants, but has a real false-positive
+problem: it can't tell a shortened bike apart from someone who's just a strong
+cyclist and a weaker swimmer/runner (a completely normal athlete profile).
 
 **Method 2 — self-baseline ratio.** For riders who raced more than once, compare
 each race's bike time against the *same rider's own* bike time in their other races.
@@ -54,31 +54,28 @@ A genuine one-lap-instead-of-two should land around 55–70% of their normal tim
 stretch — doesn't scale with lap count). This method is much more reliable since it
 controls for individual ability, but only works for repeat racers.
 
-**What we found:** eleven results across both methods with a bike time in the
-suspicious 55–70%-of-normal range. Of those, one is a meaningfully strong case:
+**What we found:** eleven results across both methods have a bike time in the
+suspicious 55–70%-of-normal range.
 
-- **Bill Hoadley, 2024** — bike split 26.0 min. His only other two races (2025: 43.4
-  min, 2026: 45.7 min) are close to each other, giving a reliable personal baseline —
-  the 2024 result is ~58% of that. It's also the one race where he won his division
-  (1st of 8, men 60–64); in 2025 and 2026 he finished 9th/15 and 12th/17. Same person,
-  same rough age and fitness, one race at roughly half his own normal bike pace, and
-  it's the exact race that flipped a small division into an outright win.
+- **One is a meaningfully strong case.** A repeat racer whose bike split in one
+  year came in at roughly 58% of their own, very consistent, time from their other
+  years — and that result changed the outcome of a small age-group division.
+- **The other ten** are numerically similar but didn't affect any placing that
+  matters; none is a podium finish. Several have an ordinary explanation. For example,
+  one racer who has raced many times posts a near-identical, strong bike split every year
+  alongside middling swim and run times: a genuinely strong cyclist, and exactly the
+  profile Method 1 can't tell apart from a shortcut.
 
-The other ten results on the list (including Dana Furlong, who can't be checked
-against a personal baseline at all — 2026 is his only race on record) are numerically
-similar but didn't affect any placing that matters; none is a podium finish. Several
-have a completely ordinary alternate explanation (see: John Cotter, 7 races, a
-consistent 36.6–38.0 min bike split every single year — a genuinely strong cyclist
-who's a mediocre swimmer/runner, not a shortcut, and exactly the profile Method 1
-can't tell apart from one).
+**Racers are deliberately not named here.** This is statistical inference, not proof,
+and these are real people's public results, so the notes describe the pattern without
+pointing at anyone. The site carries the same short note.
 
-**Nothing in the dataset was changed because of this.** This is statistical inference
-based on pattern-matching against a rider's own history, not proof — there's no lap-
-by-lap timing data to confirm it directly, and editing a real person's recorded race
-result on the strength of an inference (even a fairly strong one, as in Hoadley's
-case) isn't something this project should do unilaterally. If it matters, that's a
-conversation for whoever holds the original race-day timing records, not something
-to resolve by rewriting the spreadsheet.
+**Nothing in the dataset was changed because of this.** There's no lap-by-lap timing
+data to confirm any of it directly, and editing a real person's recorded race result
+on the strength of an inference (even a fairly strong one) isn't something this
+project should do unilaterally. If it matters, that's a conversation for whoever
+holds the original race-day timing records, not something to resolve by rewriting
+the spreadsheet.
 
 ## Output
 `triathlon_clean.csv` — 24 columns, tidy one-row-per-racer-result, ready for analysis/viz.

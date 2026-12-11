@@ -1,13 +1,13 @@
 """
 Block Island Triathlon — Data Cleaning Pipeline
 =================================================
-Input:  Triathlon_Data_Full.xlsx (raw results, 2016-2025, no 2020 race)
-Output: triathlon_clean.csv (2,953 rows, one row per finisher-result)
+Input:  Triathlon_Data_Full.xlsx (raw results, 2016-2026, no 2020 race)
+Output: triathlon_clean.csv (3,393 rows, one row per finisher-result)
 
 The source spreadsheet has two independent Excel autocorrect corruptions
 that this script reverses, plus a handful of one-off data-quality issues
 (relay entries, DQs, unrecoverable rows) that get flagged and removed.
-See cleaning_notes.md alongside this file for the full narrative writeup;
+See docs/cleaning_notes.md for the full narrative writeup;
 this script is the executable version of that same logic.
 
 Usage:

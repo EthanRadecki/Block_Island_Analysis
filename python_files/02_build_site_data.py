@@ -98,11 +98,6 @@ def build_records_by_year(df):
     return records
 
 
-def build_age_scatter(df):
-    """'Age vs. finish time' scatter -- every finisher, one point each."""
-    return df[['Age', 'Sex', 'FinishSec', 'Name', 'Year', 'DivCode']].dropna(subset=['Age']).to_dict(orient='records')
-
-
 def build_age_trend(df):
     """The solid average-by-age line overlaid on the scatter. Uses a
     5-year centered rolling average (not the raw per-age mean) because
@@ -335,92 +330,19 @@ def build_tier_by_year(df):
     return tier_by_year, n_thresholds, years
 
 
-def build_featured_timeline(df):
-    """Data for the featured-racers comparison chart: swim/T1/bike/T2/run/total
-    time (seconds) and field-wide rank (1 = fastest that year, both sexes
-    combined -- consistent with how build_bump ranks r_swim/r_bike/r_finish),
-    for every year each featured racer actually raced."""
-    timeline = {}
-    for display_name, aliases in FEATURED_NAMES.items():
-        person_years = {}
-        for y, g in df.groupby('Year'):
-            row = g[g['Name'].isin(aliases)]
-            if len(row) == 0:
-                continue
-            row = row.iloc[0]
-            g_total = g['SwimSec'] + g['T1Sec'] + g['BikeSec'] + g['T2Sec'] + g['RunSec']
-            row_total = row.SwimSec + row.T1Sec + row.BikeSec + row.T2Sec + row.RunSec
-            entry = {}
-            for key, col, val in [('swim', 'SwimSec', row.SwimSec), ('t1', 'T1Sec', row.T1Sec),
-                                   ('bike', 'BikeSec', row.BikeSec), ('t2', 'T2Sec', row.T2Sec),
-                                   ('run', 'RunSec', row.RunSec), ('total', None, row_total)]:
-                col_series = g_total if col is None else g[col]
-                rank = int((col_series < val).sum() + 1)
-                entry[key] = {'sec': round(float(val), 1), 'rank': rank}
-            person_years[str(int(y))] = entry
-        timeline[display_name] = person_years
-    return timeline
+def build_featured(df):
+    """Preset names for the 'Compare racers' section, plus raw-name aliases.
 
-
-def build_featured_percentiles(df):
-    """Percentile comparisons for the featured-racer per-leg bar chart. For
-    each race, for each leg, computes what % of three different comparison
-    groups this racer was faster than that year:
-      - field: everyone that year, any age or sex
-      - agegroup: everyone in the same age group that year, both sexes
-      - agegroup_sex: everyone in the same age group AND sex that year --
-        the tightest comparison, since 'agegroup' alone mixes men and women
-        together even though they run at different average paces.
-    Percentile is chosen over %-of-average for this chart because it reads
-    unambiguously (\"faster than 85% of your age group\" needs no legend to
-    interpret, unlike \"91% of average\" which requires remembering that
-    below 100% means faster) and isn't skewed by a few extreme outliers the
-    way an average can be, especially in small groups.
-    """
-    df = df.copy()
-    df['AgeGroup'] = df['Age'].apply(age_group)
-
-    def percentile_faster_than(value, comparison_series):
-        n = len(comparison_series)
-        if n <= 1:
-            return None
-        n_slower = int((comparison_series > value).sum())
-        return round(100 * n_slower / (n - 1), 1)
-
-    out = {}
-    for display_name, aliases in FEATURED_NAMES.items():
-        person_races = {}
-        rows = df[df['Name'].isin(aliases)]
-        for _, row in rows.iterrows():
-            y = row['Year']
-            year_field = df[df['Year'] == y]
-            year_age = year_field[year_field['AgeGroup'] == row['AgeGroup']]
-            year_age_sex = year_age[year_age['Sex'] == row['Sex']]
-            leg_pcts = {}
-            for key, col in [('swim', 'SwimSec'), ('t1', 'T1Sec'), ('bike', 'BikeSec'),
-                              ('t2', 'T2Sec'), ('run', 'RunSec')]:
-                leg_pcts[key] = {
-                    'field': percentile_faster_than(row[col], year_field[col]),
-                    'agegroup': percentile_faster_than(row[col], year_age[col]),
-                    'agegroup_sex': percentile_faster_than(row[col], year_age_sex[col]),
-                    'n_field': len(year_field), 'n_agegroup': len(year_age), 'n_agegroup_sex': len(year_age_sex),
-                }
-            person_races[str(int(y))] = leg_pcts
-        out[display_name] = person_races
-    return out
-
-
-def build_named_racers(df):
-    """'Featured racers' section -- full result history for a specific
-    list of names. Some entries match multiple raw-name aliases for the
-    same person (see FEATURED_NAMES)."""
-    cols = ['Year', 'Age', 'Sex', 'OverallPlace', 'DivCode', 'DivPlace', 'DivTotal',
-            'FinishSec', 'FinishTimeStr', 'SwimSec', 'T1Sec', 'BikeSec', 'T2Sec', 'RunSec']
-    out = []
-    for display_name, aliases in FEATURED_NAMES.items():
-        g = df[df['Name'].isin(aliases)].sort_values('Year')
-        out.append({'name': display_name, 'races': g[cols].to_dict(orient='records')})
-    return out
+    The comparison tool itself is fully client-side: it works from the
+    `explorer` rows (every result), so any racer can be searched and plotted,
+    and ranks/percentiles are computed in the browser. This only supplies
+    (a) which names the 'Featured racers' preset button loads, and (b) the
+    alias map that merges spelling/suffix variants of one person's name
+    (e.g. a "Jr" in one season's roster) into a single history."""
+    present = set(df['Name'])
+    aliases = {alias: canonical for canonical, names in FEATURED_NAMES.items()
+               for alias in names if alias != canonical and alias in present}
+    return {'names': list(FEATURED_NAMES.keys()), 'aliases': aliases}
 
 
 def build_galaxy(df):
@@ -454,15 +376,12 @@ def main():
         'yearly': build_yearly(df),
         'pace_by_year': build_pace_by_year(df),
         'records_by_year': build_records_by_year(df),
-        'age_scatter': build_age_scatter(df),
         'explorer': build_explorer(df),
         'meta': build_meta(df),
         'agegroup_stats': build_agegroup_stats(df),
         'regression': build_regression(df),
         'bump': build_bump(df),
-        'named_racers': build_named_racers(df),
-        'featured_percentiles': build_featured_percentiles(df),
-        'featured_timeline': build_featured_timeline(df),
+        'featured': build_featured(df),
         'age_trend': build_age_trend(df),
         'galaxy': build_galaxy(df),
         'heat_detail': heat_detail,
