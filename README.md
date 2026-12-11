@@ -118,7 +118,7 @@ copy needs editing by hand.
 ## The page
 
 Sections, top to bottom: a hero with headline numbers and finishers per
-year, a "Find a racer" search, then six chapters — **Year by year**,
+year, a "Find a racer" search, then six sections labelled Leg one to Leg six — **Year by year**,
 **Inside the race**, **Age & gender**, **Records**, **Compare racers**, and
 **All results** — reachable from the sticky top navigation.
 
